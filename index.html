@@ -1410,10 +1410,11 @@
             return Object.assign({}, options, { headers });
         };
 
+        const isAuthEndpoint = path.startsWith("/auth/login") || path.startsWith("/auth/register");
         try {
             if (!API) await discoverServerUrl(true);
             const res = await fetch(`${API}${path}`, buildOpts());
-            if (res.status === 401) {
+            if (res.status === 401 && !isAuthEndpoint) {
                 logout(false);
                 throw new Error("AUTH_REQUIRED");
             }
@@ -1423,7 +1424,7 @@
             const switched = await discoverServerUrl(true);
             if (switched) {
                 const retry = await fetch(`${API}${path}`, buildOpts());
-                if (retry.status === 401) {
+                if (retry.status === 401 && !isAuthEndpoint) {
                     logout(false);
                     throw new Error("AUTH_REQUIRED");
                 }
