@@ -1781,8 +1781,37 @@
                 });
                 if (!res.ok) throw new Error();
                 const created = await res.json();
-                selectedNoteId = created.note_id || created.id;
+                const newId = created.note_id || created.id;
+                selectedNoteId = newId;
                 document.getElementById("aiPromptInput").value = "";
+
+                const initialPrio = (priority === "high" || priority === "medium" || priority === "low") ? priority : "medium";
+                const optimisticNote = {
+                    id: newId,
+                    title: title || "Без названия",
+                    content,
+                    is_owner: true,
+                    is_family: Boolean(is_family),
+                    remind_at: remind_at || null,
+                    category: created.category || "⚡ Заметка",
+                    ai_summary: ai_prompt ? "⏳ ИИ выполняет задачу..." : null,
+                    priority: initialPrio,
+                    is_done: false,
+                    is_pinned: Boolean(isPinnedDraft),
+                    created_at: new Date().toISOString()
+                };
+                allNotes = [optimisticNote, ...allNotes.filter(n => n.id !== newId)];
+
+                // Если активен фильтр важности или статуса, который скрывает новую заметку, сбрасываем на "Все" / "Любая важность"
+                if (statusFilter === "done") {
+                    setStatusFilter("all", document.querySelector('.tab-pill[data-status="all"]'));
+                }
+                if (priorityFilter !== "all" && priorityFilter !== initialPrio) {
+                    setPriorityFilter("all", document.querySelector('.filter-pill[data-prio="all"]'));
+                } else {
+                    renderList();
+                }
+
                 showToast("Заметка создана");
             } else {
                 const sendPrio = (priority === "auto") ? (getSelectedNote()?.priority || "medium") : priority;
@@ -1796,12 +1825,23 @@
                     })
                 });
                 if (!res.ok) throw new Error();
+
+                allNotes = allNotes.map(n => n.id === selectedNoteId ? Object.assign({}, n, {
+                    title: title || "Без названия",
+                    content,
+                    priority: sendPrio,
+                    is_family: Boolean(is_family),
+                    remind_at: remind_at || null,
+                    is_pinned: Boolean(isPinnedDraft)
+                }) : n);
+                renderList();
+
                 if (ai_prompt) await runAiOnCurrent();
                 else showToast("Сохранено");
             }
             isDirty = false;
             document.getElementById("saveStatus").innerText = "Сохранено";
-            await loadNotes(false);
+            loadNotes(false);
         } catch (e) {
             if (e.message !== "AUTH_REQUIRED") {
                 showToast("Ошибка сохранения");
@@ -1868,16 +1908,34 @@
             return;
         }
         try {
-            await apiFetch(`/notes/${selectedNoteId}/toggle-pin`, { method: "POST" });
-            await loadNotes(false);
+            const res = await apiFetch(`/notes/${selectedNoteId}/toggle-pin`, { method: "POST" });
+            let nextPin = !(getSelectedNote()?.is_pinned);
+            if (res.ok) {
+                const data = await res.json();
+                if (typeof data.is_pinned === "boolean") nextPin = data.is_pinned;
+            }
+            allNotes = allNotes.map(n => n.id === selectedNoteId ? Object.assign({}, n, { is_pinned: nextPin }) : n);
+            const cur = getSelectedNote();
+            if (cur) updateToolbarStates(cur.priority || "medium", nextPin, Boolean(cur.is_done));
+            renderList();
+            loadNotes(false);
         } catch (e) { if (e.message !== "AUTH_REQUIRED") showToast("Ошибка закрепления"); }
     }
 
     async function toggleCurrentDone() {
         if (!selectedNoteId) return showToast("Сначала сохрани заметку");
         try {
-            await apiFetch(`/notes/${selectedNoteId}/toggle-done`, { method: "POST" });
-            await loadNotes(false);
+            const res = await apiFetch(`/notes/${selectedNoteId}/toggle-done`, { method: "POST" });
+            let nextDone = !(getSelectedNote()?.is_done);
+            if (res.ok) {
+                const data = await res.json();
+                if (typeof data.is_done === "boolean") nextDone = data.is_done;
+            }
+            allNotes = allNotes.map(n => n.id === selectedNoteId ? Object.assign({}, n, { is_done: nextDone }) : n);
+            const cur = getSelectedNote();
+            if (cur) updateToolbarStates(cur.priority || "medium", Boolean(cur.is_pinned), nextDone);
+            renderList();
+            loadNotes(false);
         } catch (e) { if (e.message !== "AUTH_REQUIRED") showToast("Ошибка смены статуса"); }
     }
 
