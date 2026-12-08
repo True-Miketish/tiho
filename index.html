@@ -1011,6 +1011,9 @@
         </div>
 
         <div id="authError" class="auth-error hidden"></div>
+        <button type="button" id="btnSwitchToLoginHint" class="btn-new-note hidden" style="width: 100%; margin-bottom: 12px;" onclick="switchAuthMode('login')">
+            🔑 Войти в этот аккаунт
+        </button>
 
         <form onsubmit="submitAuth(event)">
             <div class="auth-field">
@@ -1371,12 +1374,14 @@
         document.getElementById("tabRegister").classList.toggle("active", mode === "register");
         document.getElementById("authSubmitBtn").innerText = mode === "login" ? "Войти" : "Создать аккаунт";
         document.getElementById("authError").classList.add("hidden");
+        document.getElementById("btnSwitchToLoginHint").classList.add("hidden");
     }
 
-    function showAuthError(msg) {
+    function showAuthError(msg, offerLogin = false) {
         const box = document.getElementById("authError");
         box.innerText = msg;
         box.classList.remove("hidden");
+        document.getElementById("btnSwitchToLoginHint").classList.toggle("hidden", !offerLogin);
     }
 
     function escapeHtml(str) {
@@ -1520,7 +1525,9 @@
             });
             const data = await res.json();
             if (!res.ok) {
-                showAuthError(data.detail || "Ошибка авторизации");
+                const detailMsg = data.detail || "Ошибка авторизации";
+                const alreadyExists = (authMode === "register" && res.status === 409);
+                showAuthError(detailMsg, alreadyExists);
                 return;
             }
             saveSessionToken(data.token);
