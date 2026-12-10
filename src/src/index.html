@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#11151e">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icon.svg">
+    <title>Тихо — Ваше пространство для мыслей и планов</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #11151e;
+            --bg-panel: #161b26;
+            --bg-card: #191f2c;
+            --bg-input: #131823;
+            --bg-hover: #212838;
+            --border-subtle: rgba(255, 255, 255, 0.075);
+            --border-strong: rgba(255, 255, 255, 0.13);
+            --accent: #6382f6;
+            --accent-hover: #7390ff;
+            --accent-soft: rgba(99, 130, 246, 0.16);
+            --accent-border: rgba(99, 130, 246, 0.45);
+            --text-primary: #eef2f8;
+            --text-secondary: #8c96a8;
+            --text-muted: #5e6778;
+
+            --prio-high: #ef5350;
+            --prio-med: #f5b841;
+            --prio-low: #4caf50;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            overflow-x: auto;
+            overflow-y: auto;
+        }
+
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* ================= TOP HEADER ================= */
+        .top-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            padding: 12px 20px;
+            background: var(--bg-main);
+            border-bottom: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+            gap: 10px 14px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #7d9bff 0%, #5875e5 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(99, 130, 246, 0.28);
+            flex-shrink: 0;
+        }
+
+        .brand-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: #11151e;
+        }
+
+        .brand-text h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            color: #ffffff;
+        }
+
+        .brand-text p {
+            margin: 2px 0 0;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-width: 100%;
+        }
+
+        .today-date {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #1b2232;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 6px 11px;
+            font-size: 12.5px;
+            color: #d6deeb;
+            white-space: nowrap;
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: none;
+            color: #ff8a80;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 2px 4px;
+        }
+
+        .btn-logout:hover {
+            text-decoration: underline;
+        }
+
+        .btn-new-note {
+            background: #1f2636;
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            padding: 9px 15px;
+            font-size: 13.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn-new-note:hover {
+            background: #273045;
+            border-color: rgba(255, 255, 255, 0.22);
+        }
+
+        .btn-download-top {
+            background: var(--accent-soft);
+            color: #c7d6ff;
+            border: 1px solid var(--accent-border);
+            border-radius: 12px;
+            padding: 9px 14px;
+            font-size: 13.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-download-top:hover {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .btn-download-top svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* ================= BODY SPLIT ================= */
+        .workspace {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            overflow: visible;
+        }
+
+        /* ================= LEFT SIDEBAR ================= */
+        .sidebar {
+            width: 295px;
+            min-width: 260px;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            padding: 18px 16px;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2px;
+        }
+
+        .sidebar-head h2 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .count-badge {
+            min-width: 24px;
+            height: 24px;
+            padding: 0 7px;
+            border-radius: 999px;
+            background: #222938;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-tabs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .tab-pill:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .tab-pill.active {
+            background: var(--accent-soft);
+            border-color: var(--accent-border);
+            color: #d8e2ff;
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 12px;
+            width: 15px;
+            height: 15px;
+            stroke: var(--text-muted);
+            fill: none;
+            stroke-width: 2;
+            pointer-events: none;
+        }
+
+        .search-box input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 10px 12px 10px 36px;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-border);
+        }
+
+        .notes-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 2px;
+        }
+
+        .notes-list::-webkit-scrollbar {
+            width: 5px;
+        }
+        .notes-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .note-item {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 13px 14px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+            position: relative;
+        }
+
+        .note-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .note-item.selected {
+            background: var(--accent-soft);
+            border-color: var(--accent-border);
+        }
+
+        .note-item.is-done {
+            opacity: 0.58;
+        }
+
+        .note-item.is-done .note-item-title {
+            text-decoration: line-through;
+        }
+
+        .note-item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .note-item-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .prio-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .prio-dot.high { background: var(--prio-high); box-shadow: 0 0 8px rgba(239, 83, 80, 0.55); }
+        .prio-dot.medium { background: var(--prio-med); box-shadow: 0 0 8px rgba(245, 184, 65, 0.45); }
+        .prio-dot.low { background: var(--prio-low); box-shadow: 0 0 8px rgba(76, 175, 80, 0.45); }
+
+        .note-item-preview {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 8px;
+            min-height: 16px;
+        }
+
+        .note-item-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+
+        .meta-pinned { color: var(--prio-med); font-weight: 500; }
+        .meta-ai { color: #9bb1ff; }
+
+        .empty-list {
+            text-align: center;
+            padding: 36px 12px;
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* ================= RIGHT MAIN AREA ================= */
+        .main-pane {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 16px 20px 20px;
+            gap: 14px;
+            min-width: 0;
+            overflow: visible;
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .prio-filters {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pill {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.025);
+            color: var(--text-secondary);
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-pill:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .filter-pill.active {
+            background: var(--accent-soft);
+            border-color: var(--accent-border);
+            color: #dce5ff;
+        }
+
+        .btn-complete {
+            padding: 8px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-strong);
+            background: #1c2230;
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-complete:hover { background: #252d40; }
+        .btn-complete.done-active {
+            background: rgba(76, 175, 80, 0.18);
+            border-color: rgba(76, 175, 80, 0.5);
+            color: #9be7a0;
+        }
+
+        /* ================= EDITOR CARD ================= */
+        .editor-card {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            min-height: 460px;
+            overflow: visible;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+        }
+
+        .editor-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            gap: 10px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-sep {
+            width: 1px;
+            height: 22px;
+            background: var(--border-subtle);
+            margin: 0 4px;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            background: #1e2534;
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .icon-btn svg {
+            width: 17px;
+            height: 17px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .icon-btn:hover {
+            background: #273145;
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .icon-btn.active {
+            background: var(--accent-soft);
+            border-color: var(--accent-border);
+            color: #9eb6ff;
+        }
+
+        .icon-btn.danger:hover {
+            background: rgba(239, 83, 80, 0.16);
+            border-color: rgba(239, 83, 80, 0.45);
+            color: #ff8a80;
+        }
+
+        .editor-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 24px 12px;
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        .editor-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 14px;
+        }
+
+        .editor-title-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .editor-title-input::placeholder { color: var(--text-muted); }
+
+        .category-badge {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-secondary);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .editor-content-input {
+            width: 100%;
+            flex: 1;
+            min-height: 150px;
+            background: transparent;
+            border: none;
+            outline: none;
+            resize: none;
+            color: #d6deeb;
+            font-size: 15px;
+            line-height: 1.65;
+        }
+
+        .editor-content-input::placeholder { color: var(--text-muted); }
+
+        /* ================= AI SECTION ================= */
+        .ai-panel {
+            margin-top: 14px;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ai-input-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #141925;
+            border: 1px solid rgba(99, 130, 246, 0.28);
+            border-radius: 12px;
+            padding: 6px 8px 6px 12px;
+        }
+
+        .ai-input-row input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+
+        .ai-input-row input::placeholder { color: var(--text-muted); }
+
+        .btn-ai-run {
+            background: var(--accent-soft);
+            color: #b7c8ff;
+            border: 1px solid var(--accent-border);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn-ai-run:hover:not(:disabled) { background: var(--accent); color: #ffffff; }
+        .btn-ai-run:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .ai-presets {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .preset-chip {
+            font-size: 11.5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .preset-chip:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border-color: var(--accent-border);
+        }
+
+        .ai-result-box {
+            background: rgba(99, 130, 246, 0.08);
+            border: 1px solid rgba(99, 130, 246, 0.25);
+            border-left: 3px solid var(--accent);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #dde5f5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .ai-result-box a { color: #82a4ff; text-decoration: none; font-weight: 600; }
+        .ai-result-box a:hover { text-decoration: underline; }
+
+        /* ================= EDITOR FOOTER ================= */
+        .editor-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            border-top: 1px solid var(--border-subtle);
+            background: rgba(17, 21, 30, 0.45);
+            gap: 12px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .remind-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dark-input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 7px 11px;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+            color-scheme: dark;
+        }
+
+        .dark-input:focus { border-color: var(--accent-border); }
+
+        .footer-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .save-status { font-size: 12.5px; color: var(--text-muted); }
+
+        .btn-save {
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            border-radius: 11px;
+            padding: 10px 20px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-save:hover:not(:disabled) { background: var(--accent-hover); }
+        .btn-save:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        /* ================= AUTH & MODALS ================= */
+        .auth-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 250;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            border-radius: 20px;
+            padding: 30px 28px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .auth-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: var(--bg-input);
+            padding: 5px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+        }
+
+        .auth-tab {
+            padding: 8px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .auth-tab.active {
+            background: var(--accent-soft);
+            color: #ffffff;
+        }
+
+        .auth-field {
+            margin-bottom: 14px;
+        }
+
+        .auth-field label {
+            display: block;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .auth-field input {
+            width: 100%;
+            padding: 11px 13px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .auth-field input:focus { border-color: var(--accent-border); }
+
+        .auth-error {
+            background: rgba(239, 83, 80, 0.14);
+            border: 1px solid rgba(239, 83, 80, 0.4);
+            color: #ff9e99;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            margin-bottom: 14px;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 10, 16, 0.72);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 350;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            border-radius: 18px;
+            padding: 24px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-box h3 { margin: 0 0 8px; font-size: 18px; color: #fff; }
+        .modal-box p { margin: 0 0 16px; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+
+        .platform-list { display: grid; gap: 10px; margin-bottom: 16px; }
+
+        .platform-btn {
+            background: #1f2636;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: var(--text-primary);
+            font-size: 13.5px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .platform-btn:hover { background: #283247; border-color: var(--accent-border); }
+        .platform-btn code { color: #9bb1ff; font-size: 12px; }
+
+        .offline-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+            padding: 20px;
+        }
+
+        .offline-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            border-radius: 18px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .offline-card h2 { margin: 10px 0 8px; font-size: 20px; }
+        .offline-card p { color: var(--text-secondary); font-size: 13.5px; line-height: 1.5; margin-bottom: 18px; }
+
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            background: #252e42;
+            border: 1px solid var(--border-strong);
+            color: #ffffff;
+            padding: 11px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            z-index: 450;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        }
+
+        .hidden { display: none !important; }
+
+        /* ================= MOBILE ADAPTATION ================= */
+        @media (min-width: 701px) {
+            .workspace.mobile-editor-open .sidebar { display: flex !important; }
+            .workspace.mobile-editor-open .main-pane { display: flex !important; }
+        }
+
+        @media (max-width: 700px) {
+            .top-header { padding: 12px 14px; gap: 8px; }
+            .brand-text p, .today-date, .user-chip span.uname { display: none; }
+            .header-right { gap: 6px; }
+            .btn-download-top, .btn-new-note { padding: 8px 10px; font-size: 12px; }
+            .sidebar { width: 100%; border-right: none; }
+            .main-pane { display: none; padding: 12px; }
+            .workspace.mobile-editor-open .sidebar { display: none; }
+            .workspace.mobile-editor-open .main-pane { display: flex; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="toast" class="toast hidden"></div>
+
+<!-- Экран автономного режима (если сервер на ПК выключен) -->
+<div id="offlineOverlay" class="offline-overlay hidden">
+    <div class="offline-card">
+        <div style="font-size: 42px;">🌙</div>
+        <h2>Сервер не запущен</h2>
+        <p>Сервер «Тихо» сейчас выключен. Как только администратор запустит <b>main.py</b>, приложение подключится автоматически.</p>
+        <button type="button" class="btn-save" style="width: 100%; margin-bottom: 10px;" onclick="retryConnection()">🔄 Повторить подключение</button>
+        <button type="button" class="btn-new-note" style="width: 100%; margin-bottom: 14px;" onclick="openDownloadModal()">📲 Скачать приложение</button>
+        <details style="text-align: left; font-size: 12.5px; color: var(--text-secondary);">
+            <summary style="cursor: pointer; margin-bottom: 8px;">Указать адрес сервера вручную</summary>
+            <input type="text" id="customServerUrl" class="dark-input" style="width: 100%; margin-bottom: 8px;" placeholder="https://xxxx.trycloudflare.com">
+            <button type="button" class="btn-new-note" style="width: 100%;" onclick="saveCustomServer()">Сохранить и подключиться</button>
+        </details>
+    </div>
+</div>
+
+<!-- Экран Входа / Регистрации -->
+<div id="authOverlay" class="auth-overlay hidden">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"/></svg>
+            </div>
+            <div class="brand-text">
+                <h1>Тихо</h1>
+                <p>Личный и семейный планер + ИИ</p>
+            </div>
+        </div>
+
+        <div class="auth-tabs">
+            <button type="button" id="tabLogin" class="auth-tab active" onclick="switchAuthMode('login')">Вход</button>
+            <button type="button" id="tabRegister" class="auth-tab" onclick="switchAuthMode('register')">Регистрация</button>
+        </div>
+
+        <div id="authError" class="auth-error hidden"></div>
+        <button type="button" id="btnSwitchToLoginHint" class="btn-new-note hidden" style="width: 100%; margin-bottom: 12px;" onclick="switchAuthMode('login')">
+            🔑 Войти в этот аккаунт
+        </button>
+
+        <form onsubmit="submitAuth(event)">
+            <div class="auth-field">
+                <label for="authUsername">Логин</label>
+                <input type="text" id="authUsername" placeholder="Придумайте или введите логин" autocomplete="username" required>
+            </div>
+            <div class="auth-field">
+                <label for="authPassword">Пароль</label>
+                <input type="password" id="authPassword" placeholder="Минимум 4 символа" autocomplete="current-password" required>
+            </div>
+            <button type="submit" id="authSubmitBtn" class="btn-save" style="width: 100%; margin-top: 4px;">Войти</button>
+        </form>
+
+        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-subtle); text-align: center;">
+            <button type="button" class="btn-download-top" style="width: 100%; justify-content: center;" onclick="openDownloadModal()">
+                📲 Скачать приложение (ПК / Mac / Android / iOS)
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно скачивания на все устройства (вечная ссылка!) -->
+<div id="downloadModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+        <h3>Установить «Тихо»</h3>
+        <p>Приложение ставится <b>один раз и навсегда</b> — при перезапуске сервера ссылка подтягивается автоматически, переустанавливать ничего не нужно.</p>
+        <div class="platform-list">
+            <button type="button" class="platform-btn" onclick="downloadWindowsLauncher()">
+                💻 <b>Windows (ПК)</b> — скачать <code>TihoPlanner.vbs</code>
+            </button>
+            <button type="button" class="platform-btn" onclick="downloadMacLauncher()">
+                🍏 <b>macOS (Mac)</b> — скачать <code>TihoPlanner.command</code>
+            </button>
+            <button type="button" class="platform-btn" onclick="installAndroidPWA()">
+                🤖 <b>Android</b> — установить как приложение (PWA)
+            </button>
+            <button type="button" class="platform-btn" onclick="showIosGuide()">
+                📱 <b>iPhone (iOS)</b> — добавить на экран «Домой» (Safari)
+            </button>
+        </div>
+        <div id="iosGuideBox" class="hidden" style="background: rgba(99,130,246,0.12); border: 1px solid var(--accent-border); border-radius: 12px; padding: 12px; margin-bottom: 14px; font-size: 12.5px; line-height: 1.5; color: #dde5f5;">
+            <b>Установка на iPhone за 2 клика:</b><br>
+            1. Открой постоянный сайт <b>true-miketish.github.io/tiho</b> в <b>Safari</b>.<br>
+            2. Нажми <b>«Поделиться» (⬆️)</b> внизу → <b>«На экран «Домой»»</b> → <b>«Добавить»</b>.
+        </div>
+        <p style="font-size: 11.5px; margin-bottom: 14px;">
+            <b>Mac:</b> при первом запуске нажми правой кнопкой → «Открыть».
+        </p>
+        <div style="display: flex; justify-content: flex-end;">
+            <button type="button" class="btn-save" onclick="closeModal('downloadModal')">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<div class="app-shell">
+    <!-- TOP HEADER -->
+    <header class="top-header">
+        <div class="brand-wrap">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"/></svg>
+            </div>
+            <div class="brand-text">
+                <h1>Тихо</h1>
+                <p>Ваше пространство для мыслей и планов</p>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <span id="todayDate" class="today-date"></span>
+            <div id="userChip" class="user-chip hidden">
+                <span class="uname" id="headerUsername"></span>
+                <button type="button" class="btn-logout" onclick="logout()">Выйти</button>
+            </div>
+            <button type="button" id="btnLinkTg" class="btn-new-note" style="color: #ffb74d; border-color: rgba(255, 183, 77, 0.45); display: none;" onclick="openTelegramLink()">Привязать ТГ</button>
+            <button type="button" class="btn-download-top" onclick="openDownloadModal()">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Скачать</span>
+            </button>
+            <button type="button" class="btn-new-note" onclick="startNewNote()">+ Новая заметка</button>
+        </div>
+    </header>
+
+    <!-- MAIN SPLIT WORKSPACE -->
+    <div id="workspace" class="workspace">
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-head">
+                <h2>Мои заметки</h2>
+                <span id="notesCount" class="count-badge">0</span>
+            </div>
+
+            <div class="status-tabs">
+                <button type="button" class="tab-pill active" data-status="all" onclick="setStatusFilter('all', this)">Все</button>
+                <button type="button" class="tab-pill" data-status="active" onclick="setStatusFilter('active', this)">Активные</button>
+                <button type="button" class="tab-pill" data-status="done" onclick="setStatusFilter('done', this)">Выполненные</button>
+            </div>
+
+            <div class="search-box">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="searchInput" placeholder="Найти заметку..." oninput="renderList()">
+            </div>
+
+            <div id="notesList" class="notes-list"></div>
+        </aside>
+
+        <!-- RIGHT EDITOR PANE -->
+        <main class="main-pane">
+            <div class="filter-bar">
+                <div class="prio-filters">
+                    <button type="button" class="filter-pill active" data-prio="all" onclick="setPriorityFilter('all', this)">Любая важность</button>
+                    <button type="button" class="filter-pill" data-prio="high" onclick="setPriorityFilter('high', this)">
+                        <span class="prio-dot high"></span> Важные
+                    </button>
+                    <button type="button" class="filter-pill" data-prio="medium" onclick="setPriorityFilter('medium', this)">
+                        <span class="prio-dot medium"></span> Средние
+                    </button>
+                    <button type="button" class="filter-pill" data-prio="low" onclick="setPriorityFilter('low', this)">
+                        <span class="prio-dot low"></span> Неважные
+                    </button>
+                </div>
+
+                <button type="button" id="btnComplete" class="btn-complete" onclick="toggleCurrentDone()">✓ Выполнить</button>
+            </div>
+
+            <section class="editor-card">
+                <div class="editor-toolbar">
+                    <div class="toolbar-left">
+                        <button type="button" id="btnPin" class="icon-btn" title="Закрепить заметку" onclick="toggleCurrentPin()">
+                            <svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+                        </button>
+                        <button type="button" class="icon-btn" title="Сохранить" onclick="saveCurrentNote()">
+                            <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                        </button>
+                        <button type="button" class="icon-btn danger" title="Удалить заметку" onclick="deleteCurrentNote()">
+                            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                        </button>
+
+                        <div class="toolbar-sep"></div>
+
+                        <button type="button" id="btnPrioCycle" class="icon-btn" title="Сменить важность (Светофор)" onclick="cycleCurrentPriority()">
+                            <span id="toolbarPrioDot" class="prio-dot medium" style="width: 11px; height: 11px;"></span>
+                        </button>
+                        <button type="button" class="icon-btn" title="Отправить заметку в Telegram" onclick="sendCurrentToTg()">
+                            <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        </button>
+                        <button type="button" class="icon-btn" title="Проверить связь с Telegram" onclick="testTelegram()">
+                            <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        </button>
+                    </div>
+
+                    <button type="button" class="icon-btn" title="Закрыть редактор / Новая заметка" onclick="closeEditor()">
+                        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+
+                <div class="editor-body">
+                    <div class="editor-title-row">
+                        <input type="text" id="editorTitle" class="editor-title-input" placeholder="Заголовок заметки..." oninput="markDirty()">
+                        <span id="editorCategory" class="category-badge hidden"></span>
+                    </div>
+
+                    <textarea id="editorContent" class="editor-content-input" placeholder="Начните писать мысли, планы или список дел..." oninput="markDirty()"></textarea>
+
+                    <div class="ai-panel">
+                        <div class="ai-input-row">
+                            <span style="font-size: 14px;">✨</span>
+                            <input type="text" id="aiPromptInput" placeholder="Задание для ИИ (посчитать смету, составить план, найти на карте)...">
+                            <button type="button" id="btnAiRun" class="btn-ai-run" onclick="runAiOnCurrent()">Выполнить</button>
+                        </div>
+                        <div class="ai-presets">
+                            <button type="button" class="preset-chip" onclick="setAiPreset('Составь точный список покупок с весом и примерными ценами в рублях')">🛒 Чек-лист + цены</button>
+                            <button type="button" class="preset-chip" onclick="setAiPreset('Разбей на пошаговый план действий с оценкой времени в минутах')">⚡ Пошаговый план</button>
+                            <button type="button" class="preset-chip" onclick="setAiPreset('Напиши краткую техкарту: граммовки ингредиентов и 4 шага по времени')">🍳 Техкарта</button>
+                            <button type="button" class="preset-chip" onclick="setAiPreset('Посчитай подробную смету расходов по пунктам и выведи итог в рублях')">💰 Смета</button>
+                        </div>
+                        <div id="aiResultBox" class="ai-result-box hidden"></div>
+                    </div>
+                </div>
+
+                <div class="editor-footer">
+                    <div class="footer-left">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="editorFamily" onchange="markDirty()">
+                            <span>Семейная заметка</span>
+                        </label>
+
+                        <div class="remind-group">
+                            <span>Напомнить</span>
+                            <input type="datetime-local" id="editorRemind" class="dark-input" onchange="markDirty()">
+                        </div>
+
+                        <select id="editorPriority" class="dark-input" onchange="onPrioritySelectChange()">
+                            <option value="auto">🤖 Важность: Авто (ИИ)</option>
+                            <option value="high">🔴 Важная</option>
+                            <option value="medium">🟡 Средняя</option>
+                            <option value="low">🟢 Неважная</option>
+                        </select>
+                    </div>
+
+                    <div class="footer-right">
+                        <span id="saveStatus" class="save-status">Сохранено</span>
+                        <button type="button" id="btnSave" class="btn-save" onclick="saveCurrentNote()">Сохранить</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script>
+    const PERMANENT_APP_URL = "https://true-miketish.github.io/tiho/";
+    const STATIC_GIST_URL = "https://gist.githubusercontent.com/True-Miketish/8810dcd29988295f9b3a5d563a94ac6f/raw/server.json";
+    const SERVER_GIST_URL = "{{GIST_RAW_URL}}";
+    const GIST_RAW_URL = STATIC_GIST_URL || (SERVER_GIST_URL.includes("{{") ? "" : SERVER_GIST_URL);
+
+    const IS_LOCALHOST = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost");
+    const IS_STATIC_HOST = window.location.hostname.endsWith("github.io");
+
+    let API = IS_LOCALHOST
+        ? window.location.origin
+        : (localStorage.getItem("tiho_api_url") || (IS_STATIC_HOST ? "" : window.location.origin));
+
+    function saveSessionToken(token) {
+        authToken = token || "";
+        if (authToken) {
+            localStorage.setItem("tiho_auth_token", authToken);
+            document.cookie = `tiho_auth_token=${encodeURIComponent(authToken)}; path=/; max-age=31536000; SameSite=Lax`;
+        } else {
+            localStorage.removeItem("tiho_auth_token");
+            document.cookie = "tiho_auth_token=; path=/; max-age=0; SameSite=Lax";
+        }
+    }
+
+    function loadSessionToken() {
+        const ls = localStorage.getItem("tiho_auth_token");
+        if (ls) return ls;
+        const match = document.cookie.match(/(?:^|;\s*)tiho_auth_token=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : "";
+    }
+
+    let authToken = loadSessionToken();
+    let currentUser = null;
+    let authMode = "login";
+    let allNotes = [];
+    let selectedNoteId = null;
+    let statusFilter = "all";
+    let priorityFilter = "all";
+    let isDirty = false;
+    let isPinnedDraft = false;
+    let toastTimer = null;
+    let deferredInstallPrompt = null;
+
+    const NEXT_PRIO = { high: "medium", medium: "low", low: "high", auto: "high" };
+    const PRIO_NAMES = { high: "Важная", medium: "Средняя", low: "Неважная" };
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+    });
+
+    if (!localStorage.getItem("tiho_sw_cleaned_v9")) {
+        localStorage.setItem("tiho_sw_cleaned_v9", "1");
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then((regs) => {
+                regs.forEach((reg) => reg.unregister().catch(() => {}));
+            }).catch(() => {});
+        }
+        if ('caches' in window) {
+            caches.keys().then((keys) => {
+                keys.forEach((key) => caches.delete(key).catch(() => {}));
+            }).catch(() => {});
+        }
+    }
+
+    function updateHeaderDate() {
+        const now = new Date();
+        document.getElementById("todayDate").innerText =
+            now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+
+    function formatShortDate(isoStr) {
+        if (!isoStr) return "";
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return "";
+        return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.innerText = msg;
+        t.classList.remove("hidden");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.add("hidden"), 3500);
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+    function openDownloadModal() { document.getElementById("downloadModal").classList.remove("hidden"); }
+    function showIosGuide() { document.getElementById("iosGuideBox").classList.remove("hidden"); }
+
+    function triggerBlobDownload(filename, content) {
+        const blob = new Blob([content], { type: "application/octet-stream" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    function downloadWindowsLauncher() {
+        const vbs =
+            'Set WshShell = CreateObject("WScript.Shell")\r\n' +
+            `WshShell.Run "msedge --app=${PERMANENT_APP_URL} --window-size=1220,800", 1, False\r\n`;
+        triggerBlobDownload("TihoPlanner.vbs", vbs);
+        showToast("📥 Скачан TihoPlanner.vbs (вечная ссылка)");
+    }
+
+    function downloadMacLauncher() {
+        const sh =
+            '#!/bin/bash\n' +
+            `URL="${PERMANENT_APP_URL}"\n` +
+            'if [ -d "/Applications/Google Chrome.app" ]; then\n' +
+            '  open -na "Google Chrome" --args --app="$URL"\n' +
+            'elif [ -d "/Applications/Microsoft Edge.app" ]; then\n' +
+            '  open -na "Microsoft Edge" --args --app="$URL"\n' +
+            'else\n' +
+            '  open "$URL"\n' +
+            'fi\n';
+        triggerBlobDownload("TihoPlanner.command", sh);
+        showToast("📥 Скачан TihoPlanner.command (вечная ссылка)");
+    }
+
+    async function installAndroidPWA() {
+        if (!IS_STATIC_HOST && !IS_LOCALHOST) {
+            showToast("Открываю постоянный адрес для установки...");
+            window.location.href = PERMANENT_APP_URL;
+            return;
+        }
+        if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            closeModal('downloadModal');
+        } else {
+            showToast("Нажми ⋮ в Chrome → «Установить приложение»");
+        }
+    }
+
+    function setOffline(isOffline) {
+        const el = document.getElementById("offlineOverlay");
+        if (isOffline) {
+            document.getElementById("customServerUrl").value = API;
+            el.classList.remove("hidden");
+        } else {
+            el.classList.add("hidden");
+        }
+    }
+
+    function showAuthOverlay(show) {
+        document.getElementById("authOverlay").classList.toggle("hidden", !show);
+    }
+
+    function switchAuthMode(mode) {
+        authMode = mode;
+        document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+        document.getElementById("tabRegister").classList.toggle("active", mode === "register");
+        document.getElementById("authSubmitBtn").innerText = mode === "login" ? "Войти" : "Создать аккаунт";
+        document.getElementById("authError").classList.add("hidden");
+        document.getElementById("btnSwitchToLoginHint").classList.add("hidden");
+    }
+
+    function showAuthError(msg, offerLogin = false) {
+        const box = document.getElementById("authError");
+        box.innerText = msg;
+        box.classList.remove("hidden");
+        document.getElementById("btnSwitchToLoginHint").classList.toggle("hidden", !offerLogin);
+    }
+
+    function escapeHtml(str) {
+        if (!str) return "";
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function linkify(text) {
+        const safe = escapeHtml(text);
+        return safe.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">Открыть ↗</a>');
+    }
+
+    async function discoverServerUrl(force = false) {
+        if (IS_LOCALHOST || !GIST_RAW_URL) return false;
+        try {
+            const res = await fetch(`${GIST_RAW_URL}?t=${Date.now()}`, { cache: "no-store" });
+            if (!res.ok) return false;
+            const data = await res.json();
+            if (data.url) {
+                const fresh = data.url.replace(/\/$/, "");
+                if (fresh && (force || fresh !== API)) {
+                    API = fresh;
+                    localStorage.setItem("tiho_api_url", API);
+                    return true;
+                }
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    async function checkHealth(baseUrl) {
+        if (!baseUrl) return false;
+        try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 4500);
+            const res = await fetch(`${baseUrl}/health`, { signal: ctrl.signal });
+            clearTimeout(timer);
+            return res.ok;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    async function apiFetch(path, options = {}) {
+        const buildOpts = () => {
+            const headers = Object.assign({}, options.headers || {});
+            if (authToken) headers["X-Auth-Token"] = authToken;
+            return Object.assign({}, options, { headers });
+        };
+
+        const isAuthEndpoint = path.startsWith("/auth/login") || path.startsWith("/auth/register");
+        try {
+            if (!API) await discoverServerUrl(true);
+            const res = await fetch(`${API}${path}`, buildOpts());
+            if (res.status === 401 && !isAuthEndpoint) {
+                logout(false);
+                throw new Error("AUTH_REQUIRED");
+            }
+            return res;
+        } catch (err) {
+            if (err.message === "AUTH_REQUIRED") throw err;
+            const switched = await discoverServerUrl(true);
+            if (switched) {
+                const retry = await fetch(`${API}${path}`, buildOpts());
+                if (retry.status === 401 && !isAuthEndpoint) {
+                    logout(false);
+                    throw new Error("AUTH_REQUIRED");
+                }
+                return retry;
+            }
+            throw err;
+        }
+    }
+
+    async function bootApp() {
+        if (!IS_LOCALHOST) {
+            let alive = await checkHealth(API);
+            if (!alive) {
+                await discoverServerUrl(true);
+                alive = await checkHealth(API);
+            }
+            if (!alive) {
+                setOffline(true);
+                return;
+            }
+        } else {
+            const alive = await checkHealth(API);
+            if (!alive) {
+                setOffline(true);
+                return;
+            }
+        }
+
+        setOffline(false);
+
+        if (!authToken) {
+            showAuthOverlay(true);
+            return;
+        }
+
+        try {
+            const res = await apiFetch("/auth/me");
+            if (!res.ok) {
+                logout(false);
+                return;
+            }
+            currentUser = await res.json();
+            onLoginSuccess();
+        } catch (e) {
+            if (e.message !== "AUTH_REQUIRED") setOffline(true);
+        }
+    }
+
+    function updateTgBadge() {
+        const btn = document.getElementById("btnLinkTg");
+        if (!btn) return;
+        if (!currentUser) {
+            btn.style.setProperty("display", "none", "important");
+            return;
+        }
+        btn.style.setProperty("display", "inline-flex", "important");
+        btn.style.alignItems = "center";
+        btn.style.gap = "6px";
+        if (currentUser.tg_linked) {
+            btn.style.color = "#81c784";
+            btn.style.borderColor = "rgba(129, 199, 132, 0.45)";
+            btn.innerText = "ТГ ✓";
+            btn.title = `Telegram привязан (ID: ${currentUser.tg_chat_id || ""})`;
+        } else {
+            btn.style.color = "#ffb74d";
+            btn.style.borderColor = "rgba(255, 183, 77, 0.45)";
+            btn.innerText = "Привязать ТГ";
+            btn.title = "Нажмите, чтобы привязать Telegram";
+        }
+    }
+
+    async function refreshMeStatus() {
+        if (!authToken) return;
+        try {
+            const res = await apiFetch("/auth/me");
+            if (res.ok) {
+                const me = await res.json();
+                currentUser = Object.assign({}, currentUser, me);
+                updateTgBadge();
+            }
+        } catch (e) {}
+    }
+
+    async function openTelegramLink() {
+        try {
+            const res = await apiFetch("/auth/me");
+            if (!res.ok) return;
+            const me = await res.json();
+            currentUser = Object.assign({}, currentUser, me);
+            updateTgBadge();
+            if (me.tg_link_url) {
+                window.open(me.tg_link_url, "_blank");
+                showToast("Открыт Telegram — нажмите «Старт» для привязки");
+            } else {
+                showToast(`В боте отправьте: /link ${me.username}`);
+            }
+        } catch (e) {
+            if (e.message !== "AUTH_REQUIRED") showToast("Не удалось получить ссылку на бота");
+        }
+    }
+
+    function onLoginSuccess() {
+        showAuthOverlay(false);
+        setOffline(false);
+        document.getElementById("headerUsername").innerText = `👤 ${currentUser.username}`;
+        document.getElementById("userChip").classList.remove("hidden");
+        updateTgBadge();
+        refreshMeStatus();
+        loadNotes(true);
+    }
+
+    async function submitAuth(e) {
+        e.preventDefault();
+        const username = document.getElementById("authUsername").value.trim();
+        const password = document.getElementById("authPassword").value.trim();
+        const btn = document.getElementById("authSubmitBtn");
+        document.getElementById("authError").classList.add("hidden");
+
+        btn.disabled = true;
+        btn.innerText = "Подождите...";
+
+        try {
+            const endpoint = authMode === "login" ? "/auth/login" : "/auth/register";
+            const res = await apiFetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                const detailMsg = data.detail || "Ошибка авторизации";
+                const alreadyExists = (authMode === "register" && res.status === 409);
+                showAuthError(detailMsg, alreadyExists);
+                return;
+            }
+            saveSessionToken(data.token);
+            currentUser = { id: data.id, username: data.username, tg_linked: Boolean(data.tg_linked) };
+            document.getElementById("authPassword").value = "";
+            showToast(authMode === "login" ? `С возвращением, ${data.username}!` : `Аккаунт ${data.username} создан!`);
+            onLoginSuccess();
+        } catch (err) {
+            showAuthError("Нет связи с сервером. Возможно, он выключен.");
+            setOffline(true);
+        } finally {
+            btn.disabled = false;
+            btn.innerText = authMode === "login" ? "Войти" : "Создать аккаунт";
+        }
+    }
+
+    function logout(notify = true) {
+        saveSessionToken("");
+        currentUser = null;
+        allNotes = [];
+        selectedNoteId = null;
+        document.getElementById("userChip").classList.add("hidden");
+        updateTgBadge();
+        document.getElementById("notesList").innerHTML = "";
+        showAuthOverlay(true);
+        if (notify) showToast("Вы вышли из аккаунта");
+    }
+
+    function retryConnection() {
+        showToast("Ищу запущенный сервер...");
+        bootApp();
+    }
+
+    function saveCustomServer() {
+        const val = document.getElementById("customServerUrl").value.trim().replace(/\/$/, "");
+        if (!val.startsWith("http")) return showToast("Введи ссылку с http:// или https://");
+        API = val;
+        localStorage.setItem("tiho_api_url", API);
+        bootApp();
+    }
+
+    async function loadNotes(selectFirstIfNone = false) {
+        if (!authToken) return;
+        try {
+            const res = await apiFetch("/notes");
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            allNotes = await res.json();
+            setOffline(false);
+
+            if (selectedNoteId) {
+                const updated = allNotes.find(n => n.id === selectedNoteId);
+                if (updated && !isDirty) {
+                    populateEditor(updated, false);
+                } else if (!updated) {
+                    selectedNoteId = null;
+                }
+            } else if (selectFirstIfNone && allNotes.length > 0) {
+                selectNote(allNotes[0].id, false);
+            }
+            renderList();
+        } catch (e) {
+            if (e.message !== "AUTH_REQUIRED") setOffline(true);
+        }
+    }
+
+    function setStatusFilter(val, btn) {
+        statusFilter = val;
+        document.querySelectorAll(".tab-pill").forEach(b => b.classList.remove("active"));
+        if (btn) btn.classList.add("active");
+        renderList();
+    }
+
+    function setPriorityFilter(val, btn) {
+        priorityFilter = val;
+        document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
+        if (btn) btn.classList.add("active");
+        renderList();
+    }
+
+    function renderList() {
+        const listEl = document.getElementById("notesList");
+        const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+
+        const filtered = allNotes.filter(n => {
+            if (statusFilter === "active" && n.is_done) return false;
+            if (statusFilter === "done" && !n.is_done) return false;
+            if (priorityFilter !== "all" && (n.priority || "medium") !== priorityFilter) return false;
+            if (q) {
+                const hay = `${n.title} ${n.content} ${n.category || ""} ${n.ai_summary || ""}`.toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            return true;
+        });
+
+        document.getElementById("notesCount").innerText = filtered.length;
+
+        if (filtered.length === 0) {
+            listEl.innerHTML = `<div class="empty-list">Заметок пока нет.<br>Нажмите «+ Новая заметка» сверху.</div>`;
+            return;
+        }
+
+        listEl.innerHTML = "";
+        filtered.forEach(n => {
+            const p = n.priority || "medium";
+            const isSel = n.id === selectedNoteId;
+            const dateTxt = formatShortDate(n.created_at) || "Сегодня";
+
+            const item = document.createElement("div");
+            item.className = `note-item ${isSel ? "selected" : ""} ${n.is_done ? "is-done" : ""}`;
+            item.onclick = () => selectNote(n.id, true);
+            item.innerHTML = `
+                <div class="note-item-top">
+                    <div class="note-item-title">${escapeHtml(n.title || "Без названия")}</div>
+                    <span class="prio-dot ${p}"></span>
+                </div>
+                <div class="note-item-preview">${escapeHtml(n.content || "Нет текста...")}</div>
+                <div class="note-item-meta">
+                    <span>${escapeHtml(dateTxt)}</span>
+                    ${n.is_pinned ? '<span class="meta-pinned">• Закреплено</span>' : ''}
+                    ${n.is_family ? '<span>• 👨‍👩‍👧</span>' : ''}
+                    ${n.ai_summary ? '<span class="meta-ai">• ✨ ИИ</span>' : ''}
+                </div>
+            `;
+            listEl.appendChild(item);
+        });
+    }
+
+    function selectNote(noteId, openMobile = true) {
+        const note = allNotes.find(n => n.id === noteId);
+        if (!note) return;
+        selectedNoteId = note.id;
+        isDirty = false;
+        populateEditor(note, true);
+        renderList();
+        if (openMobile) {
+            document.getElementById("workspace").classList.add("mobile-editor-open");
+        }
+    }
+
+    function populateEditor(note, resetPrompt = true) {
+        document.getElementById("editorTitle").value = note.title || "";
+        document.getElementById("editorContent").value = note.content || "";
+        document.getElementById("editorFamily").checked = Boolean(note.is_family);
+        document.getElementById("editorRemind").value = note.remind_at || "";
+        document.getElementById("editorPriority").value = note.priority || "medium";
+        isPinnedDraft = Boolean(note.is_pinned);
+
+        const catEl = document.getElementById("editorCategory");
+        if (note.category) {
+            catEl.innerText = note.category;
+            catEl.classList.remove("hidden");
+        } else {
+            catEl.classList.add("hidden");
+        }
+
+        const aiBox = document.getElementById("aiResultBox");
+        if (note.ai_summary) {
+            aiBox.innerHTML = `<strong>✨ Ответ ИИ:</strong>\n${linkify(note.ai_summary)}`;
+            aiBox.classList.remove("hidden");
+        } else {
+            aiBox.classList.add("hidden");
+        }
+
+        if (resetPrompt) {
+            document.getElementById("aiPromptInput").value = "";
+        }
+
+        updateToolbarStates(note.priority || "medium", Boolean(note.is_pinned), Boolean(note.is_done));
+        document.getElementById("saveStatus").innerText = "Сохранено";
+    }
+
+    function updateToolbarStates(prio, pinned, done) {
+        const dot = document.getElementById("toolbarPrioDot");
+        const safeP = (prio === "high" || prio === "medium" || prio === "low") ? prio : "medium";
+        dot.className = `prio-dot ${safeP}`;
+
+        document.getElementById("btnPin").classList.toggle("active", Boolean(pinned));
+
+        const compBtn = document.getElementById("btnComplete");
+        if (done) {
+            compBtn.classList.add("done-active");
+            compBtn.innerText = "↩ Вернуть в активные";
+        } else {
+            compBtn.classList.remove("done-active");
+            compBtn.innerText = "✓ Выполнить";
+        }
+    }
+
+    function startNewNote() {
+        selectedNoteId = null;
+        isDirty = false;
+        isPinnedDraft = false;
+        document.getElementById("editorTitle").value = "";
+        document.getElementById("editorContent").value = "";
+        document.getElementById("editorFamily").checked = false;
+        document.getElementById("editorRemind").value = "";
+        document.getElementById("editorPriority").value = "auto";
+        document.getElementById("aiPromptInput").value = "";
+        document.getElementById("editorCategory").classList.add("hidden");
+        document.getElementById("aiResultBox").classList.add("hidden");
+        document.getElementById("saveStatus").innerText = "Новая заметка";
+        updateToolbarStates("medium", false, false);
+        renderList();
+        document.getElementById("workspace").classList.add("mobile-editor-open");
+        document.getElementById("editorTitle").focus();
+    }
+
+    function closeEditor() {
+        document.getElementById("workspace").classList.remove("mobile-editor-open");
+        if (window.innerWidth > 820) startNewNote();
+    }
+
+    function markDirty() {
+        isDirty = true;
+        document.getElementById("saveStatus").innerText = "Есть изменения...";
+    }
+
+    function onPrioritySelectChange() {
+        markDirty();
+        const p = document.getElementById("editorPriority").value;
+        updateToolbarStates(p, isPinnedDraft, getSelectedNote()?.is_done || false);
+    }
+
+    function getSelectedNote() {
+        return allNotes.find(n => n.id === selectedNoteId) || null;
+    }
+
+    async function saveCurrentNote() {
+        const title = document.getElementById("editorTitle").value.trim();
+        const content = document.getElementById("editorContent").value.trim();
+        const is_family = document.getElementById("editorFamily").checked;
+        const remind_at = document.getElementById("editorRemind").value || null;
+        const priority = document.getElementById("editorPriority").value;
+        const ai_prompt = document.getElementById("aiPromptInput").value.trim() || null;
+
+        if (!title && !content) return showToast("Введи заголовок или текст заметки");
+
+        const btn = document.getElementById("btnSave");
+        btn.disabled = true;
+        document.getElementById("saveStatus").innerText = "Сохранение...";
+
+        try {
+            if (!selectedNoteId) {
+                const res = await apiFetch("/notes", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        title: title || "Без названия",
+                        content, ai_prompt, is_family, remind_at, priority,
+                        is_pinned: isPinnedDraft
+                    })
+                });
+                if (!res.ok) throw new Error();
+                const created = await res.json();
+                const newId = created.note_id || created.id;
+                selectedNoteId = newId;
+                document.getElementById("aiPromptInput").value = "";
+
+                const initialPrio = (priority === "high" || priority === "medium" || priority === "low") ? priority : "medium";
+                const optimisticNote = {
+                    id: newId,
+                    title: title || "Без названия",
+                    content,
+                    is_owner: true,
+                    is_family: Boolean(is_family),
+                    remind_at: remind_at || null,
+                    category: created.category || "⚡ Заметка",
+                    ai_summary: ai_prompt ? "⏳ ИИ выполняет задачу..." : null,
+                    priority: initialPrio,
+                    is_done: false,
+                    is_pinned: Boolean(isPinnedDraft),
+                    created_at: new Date().toISOString()
+                };
+                allNotes = [optimisticNote, ...allNotes.filter(n => n.id !== newId)];
+
+                if (statusFilter === "done") {
+                    setStatusFilter("all", document.querySelector('.tab-pill[data-status="all"]'));
+                }
+                if (priorityFilter !== "all" && priorityFilter !== initialPrio) {
+                    setPriorityFilter("all", document.querySelector('.filter-pill[data-prio="all"]'));
+                } else {
+                    renderList();
+                }
+
+                showToast("Заметка создана");
+            } else {
+                const sendPrio = (priority === "auto") ? (getSelectedNote()?.priority || "medium") : priority;
+                const res = await apiFetch(`/notes/${selectedNoteId}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        title: title || "Без названия",
+                        content, priority: sendPrio, is_family, remind_at,
+                        is_pinned: isPinnedDraft
+                    })
+                });
+                if (!res.ok) throw new Error();
+
+                allNotes = allNotes.map(n => n.id === selectedNoteId ? Object.assign({}, n, {
+                    title: title || "Без названия",
+                    content,
+                    priority: sendPrio,
+                    is_family: Boolean(is_family),
+                    remind_at: remind_at || null,
+                    is_pinned: Boolean(isPinnedDraft)
+                }) : n);
+                renderList();
+
+                if (ai_prompt) await runAiOnCurrent();
+                else showToast("Сохранено");
+            }
+            isDirty = false;
+            document.getElementById("saveStatus").innerText = "Сохранено";
+            loadNotes(false);
+        } catch (e) {
+            if (e.message !== "AUTH_REQUIRED") {
+                showToast("Ошибка сохранения");
+                document.getElementById("saveStatus").innerText = "Ошибка";
+            }
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function setAiPreset(text) {
+        document.getElementById("aiPromptInput").value = text;
+        document.getElementById("aiPromptInput").focus();
+    }
+
+    async function runAiOnCurrent() {
+        const prompt = document.getElementById("aiPromptInput").value.trim();
+        if (!prompt) return showToast("Напиши задание для ИИ");
+        if (!selectedNoteId) {
+            await saveCurrentNote();
+            return;
+        }
+
+        const btn = document.getElementById("btnAiRun");
+        btn.disabled = true;
+        btn.innerText = "Думаю...";
+        showToast("ИИ выполняет задачу...");
+
+        try {
+            if (isDirty) {
+                await apiFetch(`/notes/${selectedNoteId}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        title: document.getElementById("editorTitle").value.trim() || "Без названия",
+                        content: document.getElementById("editorContent").value.trim(),
+                        is_family: document.getElementById("editorFamily").checked,
+                        remind_at: document.getElementById("editorRemind").value || null
+                    })
+                });
+                isDirty = false;
+            }
+            const res = await apiFetch(`/notes/${selectedNoteId}/prompt`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ prompt })
+            });
+            if (!res.ok) throw new Error();
+            document.getElementById("aiPromptInput").value = "";
+            showToast("Ответ ИИ готов");
+            await loadNotes(false);
+        } catch (e) {
+            if (e.message !== "AUTH_REQUIRED") showToast("Ошибка запроса к ИИ");
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Выполнить";
+        }
+    }
+
+    async function toggleCurrentPin() {
+        if (!selectedNoteId) {
+            isPinnedDraft = !isPinnedDraft;
+            updateToolbarStates(document.getElementById("editorPriority").value, isPinnedDraft, false);
+            return;
+        }
+        try {
+            const res = await apiFetch(`/notes/${selectedNoteId}/toggle-pin`, { method: "POST" });
+            let nextPin = !(getSelectedNote()?.is_pinned);
+            if (res.ok) {
+                const data = await res.json();
+                if (typeof data.is_pinned === "boolean") nextPin = data.is_pinned;
+            }
+            allNotes = allNotes.map(n => n.id === selectedNoteId ? Object.assign({}, n, { is_pinned: nextPin }) : n);
+            const cur = getSelectedNote();
+            if (cur) updateToolbarStates(cur.priority || "medium", nextPin, Boolean(cur.is_done));
+            renderList();
+            loadNotes(false);
+        } catch (e) { if (e.message !== "AUTH_REQUIRED") showToast("Ошибка закрепления"); }
+    }
+
+    async function toggleCurrentDone() {
+        if (!selectedNoteId) return showToast("Сначала сохрани заметку");
+        try {
+            const res = await apiFetch(`/notes/${selectedNoteId}/toggle-done`, { method: "POST" });
+            let nextDone = !(getSelectedNote()?.is_done);
+            if (res.ok) {
+                const data = await res.json();
+                if (typeof data.is_done === "boolean") nextDone = data.is_done;
+            }
+            allNotes = allNotes.map(n => n.id === selectedNoteId ? Object.assign({}, n, { is_done: nextDone }) : n);
+            const cur = getSelectedNote();
+            if (cur) updateToolbarStates(cur.priority || "medium", Boolean(cur.is_pinned), nextDone);
+            renderList();
+            loadNotes(false);
+        } catch (e) { if (e.message !== "AUTH_REQUIRED") showToast("Ошибка смены статуса"); }
+    }
+
+    async function cycleCurrentPriority() {
+        const sel = document.getElementById("editorPriority");
+        const nextP = NEXT_PRIO[sel.value] || "medium";
+        sel.value = nextP;
+        updateToolbarStates(nextP, isPinnedDraft, getSelectedNote()?.is_done || false);
+
+        if (selectedNoteId) {
+            try {
+                await apiFetch(`/notes/${selectedNoteId}/priority`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ priority: nextP })
+                });
+                showToast(`Важность: ${PRIO_NAMES[nextP]}`);
+                await loadNotes(false);
+            } catch (e) { if (e.message !== "AUTH_REQUIRED") showToast("Ошибка смены важности"); }
+        }
+    }
+
+    async function deleteCurrentNote() {
+        if (!selectedNoteId) { startNewNote(); return; }
+        if (!confirm("Удалить эту заметку?")) return;
+        try {
+            await apiFetch(`/notes/${selectedNoteId}`, { method: "DELETE" });
+            selectedNoteId = null;
+            isDirty = false;
+            showToast("Заметка удалена");
+            await loadNotes(true);
+            if (!selectedNoteId) startNewNote();
+        } catch (e) { if (e.message !== "AUTH_REQUIRED") showToast("Ошибка удаления"); }
+    }
+
+    async function sendCurrentToTg() {
+        if (!selectedNoteId) return showToast("Сначала сохрани заметку");
+        showToast("Отправляю в Telegram...");
+        try {
+            const res = await apiFetch(`/notes/${selectedNoteId}/notify`, { method: "POST" });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                showToast(data.detail || "Ошибка отправки в ТГ");
+                if (!currentUser?.tg_linked) {
+                    setTimeout(() => openTelegramLink(), 900);
+                }
+                return;
+            }
+            showToast("Заметка отправлена в Telegram");
+        } catch (e) { if (e.message !== "AUTH_REQUIRED") showToast("Ошибка отправки в ТГ"); }
+    }
+
+    async function testTelegram() {
+        showToast("Проверяю связь с Telegram...");
+        try {
+            const res = await apiFetch("/tg/test", { method: "POST" });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                showToast(data.detail || "Ошибка ТГ");
+                return;
+            }
+            showToast("Тест отправлен в Telegram");
+        } catch (e) { if (e.message !== "AUTH_REQUIRED") showToast("Ошибка ТГ"); }
+    }
+
+    window.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+            e.preventDefault();
+            if (currentUser) saveCurrentNote();
+        }
+    });
+
+    updateHeaderDate();
+    setInterval(() => { if (currentUser && !isDirty) { loadNotes(false); refreshMeStatus(); } }, 5000);
+    window.onload = bootApp;
+</script>
+</body>
+</html>
