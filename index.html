@@ -1206,7 +1206,7 @@
 
                 <div class="editor-footer">
                     <div class="footer-left">
-                        <label class="checkbox-label">
+                        <label class="checkbox-label" style="display: none;">
                             <input type="checkbox" id="editorFamily" onchange="markDirty()">
                             <span>Семейная заметка</span>
                         </label>
@@ -1550,6 +1550,25 @@
         } catch (e) {}
     }
 
+    let tgBindPollTimer = null;
+
+    function startTgBindPolling() {
+        if (tgBindPollTimer) clearInterval(tgBindPollTimer);
+        let attempts = 0;
+        tgBindPollTimer = setInterval(async () => {
+            attempts += 1;
+            await refreshMeStatus();
+            if (currentUser && currentUser.tg_linked) {
+                clearInterval(tgBindPollTimer);
+                tgBindPollTimer = null;
+                showToast("✅ Telegram успешно привязан!");
+            } else if (attempts >= 30) {
+                clearInterval(tgBindPollTimer);
+                tgBindPollTimer = null;
+            }
+        }, 2000);
+    }
+
     async function openTelegramLink() {
         try {
             const res = await apiFetch("/auth/me");
@@ -1558,10 +1577,14 @@
             currentUser = Object.assign({}, currentUser, me);
             updateTgBadge();
             if (me.tg_link_url) {
-                window.open(me.tg_link_url, "_blank");
-                showToast("Открыт Telegram — нажмите «Старт» для привязки");
+                const win = window.open(me.tg_link_url, "_blank");
+                if (!win) {
+                    window.location.href = me.tg_link_url;
+                }
+                startTgBindPolling();
+                showToast("Открыт Telegram — нажмите «Старт», привязка пройдёт автоматически");
             } else {
-                showToast(`В боте отправьте: /link ${me.username}`);
+                showToast("Не найден токен/имя бота на сервере. Проверьте TELEGRAM_BOT_TOKEN в .env");
             }
         } catch (e) {
             if (e.message !== "AUTH_REQUIRED") showToast("Не удалось получить ссылку на бота");
