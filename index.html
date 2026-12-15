@@ -627,6 +627,57 @@
 
         .editor-content-input::placeholder { color: var(--text-muted); }
 
+        .shop-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(99, 130, 246, 0.35);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .shop-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+            color: #dce5ff;
+        }
+        .shop-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 8px;
+        }
+        @media (max-width: 700px) {
+            .shop-grid { grid-template-columns: 1fr; }
+        }
+        .shop-field {
+            background: #131823;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 8px 11px;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+            width: 100%;
+        }
+        .shop-field:focus { border-color: var(--accent-border); }
+        .remind-inline-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 8px 12px;
+            margin-top: 8px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
         /* ================= AI SECTION ================= */
         .ai-panel {
             margin-top: 14px;
@@ -1188,14 +1239,38 @@
 
                     <textarea id="editorContent" class="editor-content-input" placeholder="Начните писать мысли, планы или список дел..." oninput="markDirty()"></textarea>
 
+                    <div class="remind-inline-bar">
+                        <div class="remind-group">
+                            <span>⏰ Напомнить</span>
+                            <input type="datetime-local" id="editorRemind" class="dark-input" onchange="markDirty()">
+                        </div>
+                        <button type="button" class="preset-chip" onclick="clearReminder()">Очистить время</button>
+                    </div>
+
                     <div class="ai-panel">
                         <div class="ai-input-row">
                             <span style="font-size: 14px;">✨</span>
                             <input type="text" id="aiPromptInput" placeholder="Задание для ИИ (посчитать смету, составить план, найти на карте)...">
                             <button type="button" id="btnAiRun" class="btn-ai-run" onclick="runAiOnCurrent()">Выполнить</button>
                         </div>
+
+                        <div id="shoppingCard" class="shop-card hidden">
+                            <div class="shop-card-head">
+                                <span>🛒 Расчёт продуктов</span>
+                                <button type="button" class="preset-chip" onclick="closeShoppingCard()">✕</button>
+                            </div>
+                            <div class="shop-grid">
+                                <input type="text" id="shopDistrictInput" class="shop-field" placeholder="Район / город (например, Адмиралтейский или Центр)">
+                                <input type="text" id="shopItemsInput" class="shop-field" placeholder="Список покупок (например: молоко 2л, хлеб, курица 1кг)">
+                            </div>
+                            <input type="text" id="shopExtraInput" class="shop-field" placeholder="Дополнительно (например: посчитать примерную стоимость в рублях)">
+                            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                                <button type="button" class="btn-ai-run" onclick="submitShoppingCard()">Посчитать продукты</button>
+                            </div>
+                        </div>
+
                         <div class="ai-presets">
-                            <button type="button" class="preset-chip" onclick="setAiPreset('Составь точный список покупок с весом и примерными ценами в рублях')">🛒 Чек-лист + цены</button>
+                            <button type="button" class="preset-chip" onclick="openShoppingCard()">🛒 Продукты</button>
                             <button type="button" class="preset-chip" onclick="setAiPreset('Разбей на пошаговый план действий с оценкой времени в минутах')">⚡ Пошаговый план</button>
                             <button type="button" class="preset-chip" onclick="setAiPreset('Напиши краткую техкарту: граммовки ингредиентов и 4 шага по времени')">🍳 Техкарта</button>
                             <button type="button" class="preset-chip" onclick="setAiPreset('Посчитай подробную смету расходов по пунктам и выведи итог в рублях')">💰 Смета</button>
@@ -1210,11 +1285,6 @@
                             <input type="checkbox" id="editorFamily" onchange="markDirty()">
                             <span>Семейная заметка</span>
                         </label>
-
-                        <div class="remind-group">
-                            <span>Напомнить</span>
-                            <input type="datetime-local" id="editorRemind" class="dark-input" onchange="markDirty()">
-                        </div>
 
                         <select id="editorPriority" class="dark-input" onchange="onPrioritySelectChange()">
                             <option value="auto">🤖 Важность: Авто (ИИ)</option>
@@ -1945,6 +2015,49 @@
         } finally {
             btn.disabled = false;
         }
+    }
+
+    function clearReminder() {
+        document.getElementById("editorRemind").value = "";
+        markDirty();
+    }
+
+    function openShoppingCard() {
+        const card = document.getElementById("shoppingCard");
+        card.classList.remove("hidden");
+        const contentVal = (document.getElementById("editorContent").value || "").trim();
+        const itemsEl = document.getElementById("shopItemsInput");
+        if (!itemsEl.value && contentVal) {
+            itemsEl.value = contentVal;
+        }
+        document.getElementById("shopDistrictInput").focus();
+    }
+
+    function closeShoppingCard() {
+        document.getElementById("shoppingCard").classList.add("hidden");
+    }
+
+    async function submitShoppingCard() {
+        const district = (document.getElementById("shopDistrictInput").value || "").trim();
+        const items = (document.getElementById("shopItemsInput").value || "").trim();
+        const extra = (document.getElementById("shopExtraInput").value || "").trim();
+
+        const parts = [];
+        if (items) {
+            parts.push(`Список покупок: ${items}`);
+        } else {
+            parts.push("Список покупок: не указан");
+        }
+        if (district) {
+            parts.push(`Район / город: ${district}`);
+        } else {
+            parts.push("Район / город: не указан");
+        }
+        parts.push(extra || "Посчитай примерную стоимость продуктов и подскажи по ситуации.");
+
+        document.getElementById("aiPromptInput").value = parts.join(". ");
+        closeShoppingCard();
+        await runAiOnCurrent();
     }
 
     function setAiPreset(text) {
