@@ -111,10 +111,6 @@ async def process_note_ai(
     lon: float | None = None
 ) -> tuple[str, str | None, str]:
     """Возвращает (category, solution, suggested_priority)"""
-    coords_hint = (
-        f"Координаты пользователя: широта {lat}, долгота {lon} (Санкт-Петербург / Петергоф)."
-        if (lat and lon) else "Регион: Санкт-Петербург, РФ."
-    )
     task_instruction = (
         user_prompt.strip()
         if (user_prompt and user_prompt.strip())
@@ -123,7 +119,7 @@ async def process_note_ai(
 
     prompt = f"""Ты — универсальный исполнитель прикладных задач.
 Проанализируй заметку и задание пользователя, самостоятельно определи сферу задачи и выполни её максимально конкретно и полезно.
-{coords_hint}
+НЕ подставляй никаких городов, районов или локаций по умолчанию, если пользователь сам не указал их в заметке или задании.
 
 ДАННЫЕ ЗАМЕТКИ:
 Заголовок: {title}
@@ -136,14 +132,16 @@ async def process_note_ai(
    - "high" — срочно, важно, дедлайн, здоровье, оплата, поломка, экзамен.
    - "medium" — обычные повседневные дела, покупки, планы на неделю.
    - "low" — идеи, развлечения, несрочные заметки, мысли.
-3. "solution": Дай сухой прикладной ответ по сути задания без вступлений и без воды (переносы \n и буллиты •). ЗАПРЕЩЕНО писать любые URL внутри "solution".
-4. "map_queries": Массив из 1-3 точных запросов для Яндекс.Карт, только если нужны офлайн-места. Иначе [].
-5. "web_queries": Массив из 1-2 поисковых запросов, только если нужен поиск в интернете. Иначе [].
+3. "missing_location": true, если задание касается цен/магазинов/офлайн-мест в конкретном районе или городе, а район/город не указан ни в задании, ни в заметке. Иначе false.
+4. "solution": Дай сухой прикладной ответ по сути задания без вступлений и без воды (переносы \n и буллиты •). Если "missing_location": true — напиши прямо и вежливо, что район/город не указан, поэтому точные местные цены и магазины не подобраны, и попроси указать район или город (при этом список покупок из запроса всё равно можно посчитать ориентировочно, если товары указаны). ЗАПРЕЩЕНО писать любые URL внутри "solution".
+5. "map_queries": Массив из 1-3 точных запросов для карт, ТОЛЬКО если локация явно указана пользователем и нужны офлайн-места. Если локация не указана — верни [].
+6. "web_queries": Массив из 1-2 поисковых запросов, только если нужен поиск в интернете. Если локация не указана и запрос привязан к локации — не выдумывай город, верни [].
 
 Верни СТРОГО валидный JSON-объект:
 {{
   "category": "Эмодзи Категория",
   "priority": "medium",
+  "missing_location": false,
   "solution": "Готовое прикладное решение",
   "map_queries": [],
   "web_queries": []
@@ -160,6 +158,7 @@ async def process_note_ai(
     if priority not in ("high", "medium", "low"):
         priority = "medium"
 
+    missing_loc = bool(data.get("missing_location", False))
     solution = str(data.get("solution") or "").strip()
 
     if not user_prompt and not solution:
@@ -169,19 +168,20 @@ async def process_note_ai(
     solution = re.sub(r"\*\*(.*?)\*\*", r"\1", solution).strip()
 
     links_block = []
-    map_queries = data.get("map_queries") or []
-    if isinstance(map_queries, list):
-        for mq in map_queries[:3]:
-            if isinstance(mq, str) and mq.strip():
-                url = build_yandex_map_url(mq.strip(), lat, lon)
-                links_block.append(f"📍 {mq.strip()}: {url}")
+    if not missing_loc:
+        map_queries = data.get("map_queries") or []
+        if isinstance(map_queries, list):
+            for mq in map_queries[:3]:
+                if isinstance(mq, str) and mq.strip():
+                    url = build_yandex_map_url(mq.strip(), None, None)
+                    links_block.append(f"📍 {mq.strip()}: {url}")
 
-    web_queries = data.get("web_queries") or []
-    if isinstance(web_queries, list):
-        for wq in web_queries[:2]:
-            if isinstance(wq, str) and wq.strip():
-                url = build_web_search_url(wq.strip())
-                links_block.append(f"🔎 {wq.strip()}: {url}")
+        web_queries = data.get("web_queries") or []
+        if isinstance(web_queries, list):
+            for wq in web_queries[:2]:
+                if isinstance(wq, str) and wq.strip():
+                    url = build_web_search_url(wq.strip())
+                    links_block.append(f"🔎 {wq.strip()}: {url}")
 
     if links_block:
         solution = (solution + "\n\n" + "\n".join(links_block)).strip()

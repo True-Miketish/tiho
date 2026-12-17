@@ -89,6 +89,27 @@ def get_env_bot_username() -> str:
     return (os.getenv("TELEGRAM_BOT_USERNAME") or os.getenv("BOT_USERNAME") or "").strip().lstrip("@")
 
 
+async def resolve_bot_username() -> str:
+    cached = get_env_bot_username()
+    if cached:
+        return cached
+    token = get_env_bot_token()
+    if not token:
+        return ""
+    try:
+        async with httpx.AsyncClient(verify=False, timeout=8.0) as client:
+            resp = await client.get(f"https://api.telegram.org/bot{token}/getMe")
+            data = resp.json()
+            if data.get("ok"):
+                uname = (data.get("result") or {}).get("username", "").strip().lstrip("@")
+                if uname:
+                    os.environ["TELEGRAM_BOT_USERNAME"] = uname
+                    return uname
+    except Exception as e:
+        print(f"Ошибка получения username бота (getMe): {e}")
+    return "" 
+
+
 def publish_url_to_gist(new_url: str):
     global GIST_RAW_URL
     gh_token = os.getenv("GITHUB_TOKEN", "").strip()
@@ -251,10 +272,9 @@ async def telegram_polling_worker():
                         else:
                             await send_tg_to_chat(
                                 chat_id,
-                                "👋 Привет! Чтобы привязать этот Telegram к твоему аккаунту в «Тихо»:\n"
-                                "1. Войди в свой аккаунт в приложении «Тихо».\n"
-                                "2. Нажми кнопку привязки Telegram — откроется ссылка с кодом, и нажми «Старт».\n"
-                                "Либо отправь сюда /link <ваш_логин>."
+                                "👋 Привет! Чтобы привязать Telegram в один клик:\n"
+                                "1. Открой свой аккаунт в приложении «Тихо».\n"
+                                "2. Нажми кнопку «Привязать ТГ» — откроется этот бот с персональным кодом, и нажми «Старт»."
                             )
                     elif text.startswith("/link"):
                         parts = text.split(maxsplit=1)
@@ -554,7 +574,7 @@ async def auth_me(x_auth_token: str | None = Header(default=None)):
     async with SessionLocal() as session:
         user = await get_current_user(session, x_auth_token)
         code = await _ensure_link_code(session, user)
-        bot_username = get_env_bot_username()
+        bot_username = await resolve_bot_username()
         tg_url = f"https://t.me/{bot_username}?start=link_{code}" if bot_username else None
         return {
             "id": user.id,
@@ -581,7 +601,7 @@ async def _background_ai_and_notify(
     note_id: int, user_id: int, username: str, title: str, content: str, category: str,
     remind_at: str | None, prompt_to_run: str | None, requested_priority: str
 ):
-    cat, ai_summary, ai_priority = await process_note_ai(title, content, prompt_to_run, lat=59.875, lon=29.839)
+    cat, ai_summary, ai_priority = await process_note_ai(title, content, prompt_to_run, lat=None, lon=None)
     final_priority = ai_priority if requested_priority == "auto" else requested_priority
 
     async with db_write_lock:
@@ -595,13 +615,7 @@ async def _background_ai_and_notify(
                 await session.commit()
             owner = await session.get(User, user_id)
 
-    p_label = PRIORITY_ICON.get(final_priority, "🟡 Средне")
-    msg = f"{p_label} | {cat or category} (👤 {username})\n📌 «{title}»\n📝 {content}"
-    if remind_at:
-        msg += f"\n⏰ Напоминание: {remind_at.replace('T', ' ')}"
-    if ai_summary:
-        msg += f"\n\n✨ Решение ИИ:\n{ai_summary}"
-    await notify_user_tg(owner, msg)
+    # Уведомления в ТГ приходят только по напоминаниям (reminder_worker) или по кнопке «Отправить в ТГ»
 
 
 @app.post("/notes")
@@ -657,7 +671,7 @@ async def run_prompt_on_note(note_id: int, data: NotePromptRequest, x_auth_token
         note = await _get_accessible_note(session, note_id, user)
         title, content = note.title, note.content
 
-    category, ai_summary, _ = await process_note_ai(title, content, data.prompt, lat=59.875, lon=29.839)
+    category, ai_summary, _ = await process_note_ai(title, content, data.prompt, lat=None, lon=None)
 
     async with db_write_lock:
         async with SessionLocal() as session:
@@ -668,13 +682,7 @@ async def run_prompt_on_note(note_id: int, data: NotePromptRequest, x_auth_token
                 await session.commit()
             owner = await session.get(User, user.id)
 
-    if ai_summary:
-        await notify_user_tg(
-            owner,
-            f"✨ Задача ИИ по заметке «{title}»\n"
-            f"🎯 Задание: {data.prompt}\n\n"
-            f"{ai_summary}"
-        )
+
     return {"status": "ok", "category": category, "ai_summary": ai_summary}
 
 
@@ -754,7 +762,6 @@ async def update_note(note_id: int, data: NoteUpdate, x_auth_token: str | None =
             title, content = note.title, note.content
             await session.commit()
 
-    await notify_user_tg(user, f"✏️ Обновлена заметка «{title}»:\n📝 {content}")
     return {"status": "updated"}
 
 
@@ -768,7 +775,6 @@ async def delete_note(note_id: int, x_auth_token: str | None = Header(default=No
             await session.delete(note)
             await session.commit()
 
-    await notify_user_tg(user, f"🗑 Заметка «{title}» была удалена.")
     return {"status": "deleted"}
 
 
